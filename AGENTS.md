@@ -2,19 +2,13 @@
 
 ## Current focus: `cva` beta
 
-**Active development is on the `cva` beta** (`packages/cva`, published as
-[`cva@beta`](https://www.npmjs.com/package/cva)). This is where the core focus
-is right now — new features and fixes should target it first.
+**Active development is on the `cva` beta** (`packages/cva`, published as [`cva@beta`](https://www.npmjs.com/package/cva)). This is where the core focus is right now — new features and fixes should target it first.
 
-The original, stable package (`class-variance-authority`, in
-`packages/class-variance-authority`) is in maintenance mode. Only touch it for
-backports or stable-only bug fixes, and don't assume a change to one package
-applies to the other — they are intentionally separate.
+The original, stable package (`class-variance-authority`, in `packages/class-variance-authority`) is in maintenance mode. Only touch it for backports or stable-only bug fixes, and don't assume a change to one package applies to the other — they are intentionally separate.
 
 > **Note**
 >
-> `cva@beta` is not covered by semver and may change without warning. See
-> [`packages/cva/README.md`](./packages/cva/README.md).
+> `cva@beta` is not covered by semver and may change without warning. See [`packages/cva/README.md`](./packages/cva/README.md).
 
 ## Keeping this guide current (self-improving)
 
@@ -30,9 +24,7 @@ This file is a living document, and keeping it accurate is part of the work — 
 
 ## Architecture
 
-This is a [pnpm](https://pnpm.io) workspace (Node `24`, see
-[`.node-version`](./.node-version), with [`.nvmrc`](./.nvmrc) as a symlink for nvm compatibility). pnpm is enforced via `only-allow` — don't use npm or
-yarn.
+This is a [pnpm](https://pnpm.io) workspace (Node `24`, see [`.node-version`](./.node-version), with [`.nvmrc`](./.nvmrc) as a symlink for nvm compatibility). pnpm is enforced via `only-allow` — don't use npm or yarn.
 
 The dev/CI toolchain pins `engines.node` to the [`.node-version`](./.node-version) version (`.node-version` is canonical and read by fnm, mise, actions/setup-node; `.nvmrc` is a symlink kept for nvm users since nvm has declined to support `.node-version` directly). The `examples/` follow the same pin, and run on StackBlitz WebContainers, so check WebContainers support a new Node version before bumping it. The published library packages omit `engines.node` so they don't constrain consumers. Before changing any `engines.node` field, read the [Node.js versions](./CONTRIBUTING.md#nodejs-versions) section of [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
@@ -126,10 +118,7 @@ Curate the server list like the skills: recommend (or add) a server when recurri
 
 ## Contributing
 
-[CONTRIBUTING.md](./CONTRIBUTING.md) is the single source of truth for project
-goals, setup, scripts, and conventions (Conventional Commits, Prettier,
-TypeScript) — follow it rather than duplicating its guidance here. All
-participation is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md).
+[CONTRIBUTING.md](./CONTRIBUTING.md) is the single source of truth for project goals, setup, scripts, and conventions (Conventional Commits, Prettier, TypeScript) — follow it rather than duplicating its guidance here. All participation is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ### Reviewing a pull request
 
@@ -141,13 +130,13 @@ This is policy, not a suggestion. Read it before every commit; it applies to eve
 
 1. **Every commit MUST go through the repo's pre-commit hook** — [`.github/hooks/pre-commit`](./.github/hooks/pre-commit), wired up via `git config core.hooksPath .github/hooks` (registered by the `prepare:hooks` script whenever `pnpm install` runs). It runs `pnpm lint-staged` against the staged files (type check, Prettier, syncpack, skills lint — config in [`.config/lint-staged.config.ts`](./.config/lint-staged.config.ts)). Committing with `git commit --no-verify` (or `-n`), unsetting or redirecting `core.hooksPath`, or any equivalent bypass is **forbidden**.
 2. **A silently-missing hook is never a pass.** Verify the hook actually fired: a real run prints lint-staged task output (e.g. `Running tasks for staged files...`) between your `git commit` invocation and the commit summary — silence means it did not run. To check the wiring directly, `git config core.hooksPath` must print `.github/hooks`; on a fresh clone before `pnpm install` it is **unset**, and git then commits without running any checks at all.
-3. **If the hook did not run for any reason** (fresh clone before install, `core.hooksPath` unset, `pnpm`/`lint-staged` missing from `PATH`), run the underlying check manually against the staged files before committing: bootstrap the toolchain first if needed (`nvm use && corepack enable && pnpm install`), then run `pnpm lint-staged`.
+3. **If the hook did not run for any reason** (fresh clone before install, `core.hooksPath` unset, `pnpm`/`lint-staged` missing from `PATH`), run the underlying check manually against the staged files before committing: bootstrap the toolchain first if needed (`fnm use` or `nvm use`, then `corepack enable && pnpm install`), then run `pnpm lint-staged`.
 4. **Self-repair is mandatory, in the same session.** Don't stop at the manual run — fix the wiring so the hook fires again: re-run `pnpm install` (its `prepare:hooks` step re-registers the hooks path), verify `git config core.hooksPath` prints `.github/hooks`, confirm the next commit visibly shows the hook's lint-staged output, and mention the repair in your summary.
 5. **If the repair itself fails, report it loudly** — state exactly what is broken and what you tried in your summary — instead of committing around it. A manual `pnpm lint-staged` run is an emergency stopgap for a single commit while the hook is being repaired, never an alternative workflow.
 
 ### Toolchain provisioning
 
-Every agent session — Claude Code local and Claude Code on the web — starts with the repo's pinned Node (`.node-version`, which `.nvmrc` links to) on PATH, corepack-managed pnpm activated, and dependencies installed. Before local Claude sessions start Node setup, [`scripts/setup-worktree.sh`](./scripts/setup-worktree.sh) links `.env` and `.env.local` files from the primary checkout into workspace packages using roots from `pnpm-workspace.yaml`; cloud sessions skip this step. Local sessions get the pinned Node from `nvm use` (see the `nvm` bullet under Agent-specific notes below); cloud/remote containers lack the pin, so Claude Code on the web provisions it via [`.agents/setup.sh`](./.agents/setup.sh) behind a thin wrapper: [`.claude/hooks/session-start.sh`](./.claude/hooks/session-start.sh) (Claude Code's `SessionStart` hook, registered in [`.claude/settings.json`](./.claude/settings.json)). The wrapper ensures the pinned Node and installs dependencies automatically, so sessions start ready to build. [`scripts/setup-node.sh`](./scripts/setup-node.sh) is a sourceable PATH shim for non-interactive shells (git hooks — see [`.github/hooks/pre-commit`](./.github/hooks/pre-commit)) where Node is provisioned but not on PATH. Hand-edit `.agents/setup.sh` and the `scripts/` files, not their consumers; `.agents/setup.sh` is generic and kept unmodified, so repo-specific extras go in an optional `.agents/setup.local.sh`, which it sources. Keep the wrapper even once the platform ships the pinned Node (it still installs dependencies).
+Every agent session — Claude Code local and Claude Code on the web — starts with the repo's pinned Node (`.node-version`, which `.nvmrc` links to) on PATH, corepack-managed pnpm activated, and dependencies installed. Before local Claude sessions start Node setup, [`scripts/setup-worktree.sh`](./scripts/setup-worktree.sh) links `.env` and `.env.local` files from the primary checkout into workspace packages using roots from `pnpm-workspace.yaml`; cloud sessions skip this step. Local sessions get the pinned Node from fnm or nvm (see the fnm/nvm bullet under Agent-specific notes below); cloud/remote containers lack the pin, so Claude Code on the web provisions it via [`.agents/setup.sh`](./.agents/setup.sh) behind a thin wrapper: [`.claude/hooks/session-start.sh`](./.claude/hooks/session-start.sh) (Claude Code's `SessionStart` hook, registered in [`.claude/settings.json`](./.claude/settings.json)). The wrapper ensures the pinned Node and installs dependencies automatically, so sessions start ready to build. [`scripts/setup-node.sh`](./scripts/setup-node.sh) is a sourceable PATH shim for non-interactive shells (git hooks — see [`.github/hooks/pre-commit`](./.github/hooks/pre-commit)) where Node is provisioned but not on PATH. Hand-edit `.agents/setup.sh` and the `scripts/` files, not their consumers; `.agents/setup.sh` is generic and kept unmodified, so repo-specific extras go in an optional `.agents/setup.local.sh`, which it sources. Keep the wrapper even once the platform ships the pinned Node (it still installs dependencies).
 
 ### Security review: run it on code changes
 
@@ -160,10 +149,7 @@ Agent-specific notes:
 - **Keep PR titles and descriptions in sync with the branch.** A PR's title/body must describe the _current_ committed state, not the first push: whenever you push commits that materially change what the PR does or contains (new scope, new files, a follow-up like docs or a fix), update the title and description in the same session — reviewers and the squash-merge commit message read the description, so a stale one misleads both. Preserve the PR template's section structure when editing, re-check the "purpose" checkboxes if the change type shifted, and keep the description about the final diff (no changelog-style "edit: also added…" appendices). Trivial pushes that don't change the story (typo fixes, lint appeasement, addressing a review nit) don't require an edit.
 - **Link Linear tickets through Linear, not just PR text.** When a pull request belongs to a Linear issue, add an explicit issue relationship in Linear and verify both sides: the Linear diff lists the issue and the issue lists the pull request. Use `closes` when merging completes the ticket, `contributes` when the pull request is partial, and `links` only when the relationship is informational. A ticket ID or URL in the pull request body is useful context but is not proof of the relationship. Do this when opening the pull request and re-check it before handoff; if Linear access is unavailable, report the missing relationship as a blocker.
 - **Don't rewrite branch history for tidiness.** PRs are squash-merged, so a branch's individual commits never reach `main` and don't need to be clean — net-zero pairs, fixup commits, and revert commits are all fine to leave in place. Only rewrite history (rebase, force-push) when the user explicitly asks for it; don't propose it unprompted.
-- This project uses `nvm` to manage Node.js versions, so prefix commands with
-  `nvm use` where necessary. If you're Zed's agent you likely **won't** need
-  to. See [Toolchain provisioning](#toolchain-provisioning) above for how
-  cloud/remote sessions get the pinned Node instead.
+- Local Node comes from a version manager reading `.node-version`: fnm reads it directly and nvm reads it through the `.nvmrc` symlink, so prefix commands with `fnm use` or `nvm use` where necessary ([`scripts/setup-node.sh`](./scripts/setup-node.sh) tries fnm first, then nvm). If you're Zed's agent you likely **won't** need to. See [Toolchain provisioning](#toolchain-provisioning) above for how cloud/remote sessions get the pinned Node instead.
 - **Formatting is part of the change, not a follow-up.** Before staging, run Prettier over the files you touched (`pnpm prettier --write <files>`) and stage the formatted result so it lands in the _same_ commit. Then confirm `git status` is clean. Never push a separate "prettier wrap"/formatting-only fixup commit to tidy up after yourself — that's noise, and it means the original commit was incomplete.
 - **Never hard-wrap Markdown prose.** In Markdown (`.md` / `.mdx`) only, write each paragraph as one unbroken line and let the editor soft-wrap it — don't insert manual newlines to keep lines short. Prettier defaults to `proseWrap: "preserve"`, so it won't reflow Markdown prose for you, and any hard wraps get committed verbatim as noisy diffs. Everywhere else — code comments and commit bodies — do hard-wrap, keeping lines within Prettier's `printWidth` (`80`, set in [`.prettierrc.json`](./.prettierrc.json)).
 - The `docs` site deploys via Cloudflare Workers Builds, and its build watch paths are trigger settings rather than `wrangler.jsonc` fields. [`.github/cloudflare/docs-watch-paths.json`](./.github/cloudflare/docs-watch-paths.json) is the committed desired state, not a live setting. Whenever that file changes, use the Cloudflare MCP read-only discovery requests from the [sync checklist](./.github/cloudflare/README.md#sync-with-the-cloudflare-mcp) to compare both live triggers with the new arrays, then report either exact parity or that owner-authorized synchronization is still required. Never `PATCH` a trigger without separate explicit owner approval, and do not treat a passing `cloudflare / gate` check as proof of configuration parity. See [Deployment](./docs/README.md#deployment) before changing how docs builds are scoped.
