@@ -5,7 +5,6 @@ interface Manifest {
   name: string;
   description: string;
   repository: string;
-  license: string;
   author: string;
 }
 
@@ -24,7 +23,7 @@ export function parseAuthor(author: string) {
 
 // Describe the site, the library and its author for search engines and AI
 // assistants. Every value comes from the Astro config or the package
-// manifests, so changing a name, license or repository there updates it here.
+// manifests, so changing a name or repository there updates it here.
 export function structuredData({
   site,
   siteTitle,
@@ -61,7 +60,7 @@ export function structuredData({
         codeRepository: repository,
         programmingLanguage: "TypeScript",
         runtimePlatform: "JavaScript",
-        license: `https://spdx.org/licenses/${packages.beta.license}.html`,
+        license: `${repository}/blob/HEAD/LICENSE`,
         author: { "@id": authorId },
         sameAs: [
           repository,

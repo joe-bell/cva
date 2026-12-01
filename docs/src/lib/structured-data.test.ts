@@ -14,14 +14,12 @@ const packages = {
     name: "stable-pkg",
     description: "Stable",
     repository: "https://github.com/owner/repo.git",
-    license: "MIT",
     author: "Ada Lovelace <ada@example.com> (https://ada.example)",
   },
   beta: {
     name: "beta-pkg",
     description: "Beta Package",
     repository: "https://github.com/owner/repo.git",
-    license: "MIT",
     author: "Ada Lovelace <ada@example.com> (https://ada.example)",
   },
 };
@@ -78,7 +76,7 @@ describe("structuredData", () => {
           codeRepository: "https://github.com/owner/repo",
           programmingLanguage: "TypeScript",
           runtimePlatform: "JavaScript",
-          license: "https://spdx.org/licenses/MIT.html",
+          license: "https://github.com/owner/repo/blob/HEAD/LICENSE",
           author: { "@id": "https://ada.example/#person" },
           sameAs: [
             "https://github.com/owner/repo",
@@ -126,7 +124,8 @@ describe("structuredData", () => {
     expect(software).toMatchObject({
       name: beta.name,
       alternateName: stable.name,
-      license: `https://spdx.org/licenses/${beta.license}.html`,
+      codeRepository: beta.repository.replace(/\.git$/, ""),
+      license: `${beta.repository.replace(/\.git$/, "")}/blob/HEAD/LICENSE`,
     });
   });
 });
