@@ -17,3 +17,5 @@ These are the same durable learnings the root [`AGENTS.md`](../AGENTS.md) record
 - `docs/src/integrations/**` is exercised by `pnpm --filter docs build`, not the unit-test coverage set. Static HTML is the integration contract because it supplies the page metadata and rendered content used for Markdown mirrors.
 
 - [Cloudflare cache variation](https://developers.cloudflare.com/cache/concepts/vary/) requires configured `Accept` variants for HTML Cache Rules. If such a rule is added, configure and normalize `Vary: Accept`, or the negotiated Markdown variant can reach an HTML client.
+
+- The stable home page publishes JSON-LD (`WebSite`, `SoftwareSourceCode` and the maintainer's `Person`) from [`docs/src/route-data.ts`](../docs/src/route-data.ts), so search engines and AI agents can tell what the site is and who maintains it. Keep its license, repository and package URLs current, and keep the `<` escape, which stops frontmatter text from closing the script element. Images that only decorate a link already named in text, such as the tutorial thumbnails, carry `alt=""`; every other content image needs descriptive alt text.
