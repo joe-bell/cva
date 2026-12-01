@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import stable from "../../../packages/class-variance-authority/package.json" with { type: "json" };
-import beta from "../../../packages/cva/package.json" with { type: "json" };
+import stable from "class-variance-authority/package.json" with { type: "json" };
+import beta from "cva/package.json" with { type: "json" };
 import {
   parseAuthor,
   structuredData,

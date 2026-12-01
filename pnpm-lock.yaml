@@ -83,6 +83,9 @@ importers:
       astro:
         specifier: 7.3.3
         version: 7.3.3(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(@types/node@24.13.2)(jiti@2.7.0)(yaml@2.9.0)
+      class-variance-authority:
+        specifier: workspace:*
+        version: link:../packages/class-variance-authority
       cva:
         specifier: workspace:*
         version: link:../packages/cva

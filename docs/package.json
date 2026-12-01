@@ -18,6 +18,7 @@
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@astrojs/ts-plugin": "1.10.9",
     "astro": "7.3.3",
+    "class-variance-authority": "workspace:*",
     "cva": "workspace:*",
     "date-fns": "4.1.0",
     "hast-util-select": "^6.0.4",
