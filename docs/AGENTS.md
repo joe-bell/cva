@@ -6,6 +6,8 @@ Applies when working under `docs`. See also [Docs styling](../AGENTS.md#docs-sty
 
 These are the same durable learnings the root [`AGENTS.md`](../AGENTS.md) records, scoped here so they load only when relevant. Keep them current the same way — see [Keeping this guide current](../AGENTS.md#keeping-this-guide-current-self-improving).
 
+- Content images must be imported from `docs/src/assets/` (`import wallpaper from "../../assets/img/wallpaper-4k.png"`), never passed to `<Image>`/`<Picture>` as a `/public` path: a string `src` skips optimisation, so every `srcset` entry serves the original file. `public/` copies stay only where a stable URL is linked, such as the wallpaper download. After touching images or bumping `astro`/`@astrojs/cloudflare`, check the build log's `before:`/`after:` sizes: with `astro` 7.4.7 or later, `@astrojs/cloudflare` below 14.4 wrote untransformed originals under `.avif`/`.webp` names while the build still passed.
+
 - Inside `.sl-markdown-content`, Starlight's sibling selector adds top margin to block children after non-inline siblings. Components using grid/flex `gap-*` must zero affected child margins so the margin does not stack with the gap; see [`docs/src/components/stackblitz.astro`](../docs/src/components/stackblitz.astro).
 
 - `starlight-llms-txt` turns titled iframes into links in `llms-full.txt`, `llms-small.txt`, and custom-set outputs. Keep `customSelectors.all` in [`docs/astro.config.ts`](../docs/astro.config.ts) paired with iframe removal in [`docs/src/lib/html-to-markdown.ts`](../docs/src/lib/html-to-markdown.ts) so these outputs and Markdown mirrors omit embeds.
