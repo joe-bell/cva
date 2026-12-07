@@ -116,13 +116,13 @@ Currently configured: the official [Astro Docs MCP server](https://github.com/wi
 
 Curate the server list like the skills: recommend (or add) a server when recurring work would benefit, remove one that stops earning its place — updating every mirror and this section in the same change — and stick to official/reputable endpoints over HTTPS, since MCP servers feed tools and content straight to the agent.
 
+## Code Review Rules
+
+[`REVIEW.md`](./REVIEW.md) is the review guide: what can go wrong in _this_ repo, scoped deliberately to what CI can't catch. Every reviewer (Codex Code Review, the `@claude` mention workflow in [`.github/workflows/claude.yml`](./.github/workflows/claude.yml), `/code-review` or a person) reads it in full and applies it to the diff. Unlike this file it isn't loaded automatically, so open it. Keep it current the same way as this file: if a rule there becomes mechanically enforced by CI, delete it rather than leaving a reviewer duplicating a machine.
+
 ## Contributing
 
 [CONTRIBUTING.md](./CONTRIBUTING.md) is the single source of truth for project goals, setup, scripts, and conventions (Conventional Commits, Prettier, TypeScript) — follow it rather than duplicating its guidance here. All participation is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md).
-
-### Reviewing a pull request
-
-[`REVIEW.md`](./REVIEW.md) is the review guide: what can go wrong in _this_ repo, scoped deliberately to what CI can't catch. Read it before reviewing a diff — unlike this file it isn't loaded automatically, so an agent asked to review (via the `@claude` mention workflow in [`.github/workflows/claude.yml`](./.github/workflows/claude.yml) or otherwise) has to open it. Keep it current the same way as this file: if a rule there becomes mechanically enforced by CI, delete it rather than leaving a reviewer duplicating a machine.
 
 ### Commit workflow: the pre-commit hook is mandatory
 
