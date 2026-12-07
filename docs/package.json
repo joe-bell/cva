@@ -12,12 +12,13 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
-    "@astrojs/cloudflare": "14.3.0",
+    "@astrojs/cloudflare": "14.4.9",
     "@astrojs/markdown-satteri": "0.4.7",
     "@astrojs/starlight": "0.42.0",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@astrojs/ts-plugin": "1.10.9",
-    "astro": "7.4.7",
+    "astro": "7.4.13",
+    "class-variance-authority": "workspace:*",
     "cva": "workspace:*",
     "date-fns": "4.1.0",
     "hast-util-select": "^6.0.4",
@@ -41,7 +42,7 @@
     "satteri": "0.10.5",
     "typescript": "6.0.3",
     "vite": "^8.1.6",
-    "wrangler": "^4.129.0"
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": "24"

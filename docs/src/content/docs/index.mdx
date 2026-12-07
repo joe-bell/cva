@@ -9,10 +9,12 @@ banner:
 
 import { Picture } from "astro:assets";
 
+import wallpaper from "../../assets/img/wallpaper-4k.png";
+
 import ProjectStats from "../../components/project-stats.astro";
 
 <Picture
-  src="/assets/img/wallpaper-4k.png"
+  src={wallpaper}
   alt="cva logo"
   width={1920}
   height={1080}

@@ -286,14 +286,9 @@ export default defineConfig({
           tag: "meta",
           attrs: { name: "twitter:creator", content: "@joebell_" },
         },
-        // Analytics
-        {
-          tag: "script",
-          attrs: {
-            src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
-            async: true,
-          },
-        },
+        // Analytics: commands queue in `dataLayer` straight away, but gtag.js
+        // itself only loads once the page has loaded and the main thread is
+        // idle, so it never competes with the page's own resources.
         {
           tag: "script",
           content: `
@@ -301,6 +296,16 @@ export default defineConfig({
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
               gtag('config', '${googleAnalyticsId}');
+              addEventListener('load', function () {
+                var load = function () {
+                  var script = document.createElement('script');
+                  script.async = true;
+                  script.src = 'https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}';
+                  document.head.appendChild(script);
+                };
+                if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
+                else setTimeout(load, 0);
+              }, { once: true });
             `,
         },
       ],
