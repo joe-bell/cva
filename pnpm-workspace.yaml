@@ -25,7 +25,9 @@ overrides:
   "yaml@^2.0.0": "^2.8.3" # GHSA-48c2-rrv3-qjmp
   "zod@^4.0.0": "^4.6.6" # GHSA-mrhx-c7xc-m3w5 (@astrojs/sitemap pins 4.5.4)
 
-minimumReleaseAge: 4320
+# Never resolve a release younger than 7 days, matching the Dependabot cooldown
+# in .github/dependabot.yml.
+minimumReleaseAge: 10080
 
 packages:
   - "docs"
