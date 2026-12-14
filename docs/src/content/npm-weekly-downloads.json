@@ -1,8 +1,8 @@
 {
-  "start": "2026-11-29",
-  "end": "2026-12-05",
+  "start": "2026-12-06",
+  "end": "2026-12-12",
   "packages": {
-    "class-variance-authority": 90183947,
-    "cva": 3650894
+    "class-variance-authority": 91871210,
+    "cva": 3738244
   }
 }
