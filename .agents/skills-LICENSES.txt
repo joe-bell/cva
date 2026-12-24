@@ -6,7 +6,6 @@ This file records license and attribution information for redistributed skill co
 Verified on 2026-09-08 against these upstream HEAD revisions:
 
 - antfu/skills: a74f281a27dadc02397bc1a174b0f2c97531b6ae
-- cloudflare/skills: b052c32bab7dd493513260228a36c88294f343f1
 - cursor/plugins: 71ed0d1076fec562c1b74ee353121a8d00f75382
 - getsentry/skills: c2f99a5b04b4cd992ec3022d7c2c3e23e938d241
 - vercel-labs/agent-skills: 063bee94c3f4df8453406c830b0a7df0f2860278
@@ -20,7 +19,6 @@ Per-skill status:
 - security-review: sourced from getsentry/skills under the Apache License 2.0. The installed skill directory also includes its OWASP-derived CC BY-SA 4.0 notice in .agents/skills/security-review/LICENSE.
 - vitest: sourced from antfu/skills under the MIT License.
 - web-design-guidelines: sourced from vercel-labs/agent-skills. GitHub reported no repository license, no root LICENSE/COPYING/NOTICE file, no package.json license field, and no skill-local license file at the verified revision.
-- wrangler: sourced from cloudflare/skills under the Apache License 2.0.
 - writing-guidelines: sourced from vercel-labs/agent-skills. GitHub reported no repository license, no root LICENSE/COPYING/NOTICE file, no package.json license field, and no skill-local license file at the verified revision.
 - tailwind-css-v4: hand-maintained in this repository from official Tailwind CSS documentation.
 
@@ -53,7 +51,7 @@ SOFTWARE.
 Apache License 2.0
 ==================
 
-Applies to cloudflare/skills and getsentry/skills content listed above.
+Applies to getsentry/skills content listed above.
 
 Cloudflare's root license contains the standard Apache License, Version 2.0 text. getsentry/skills also includes this copyright notice after the standard text:
 
