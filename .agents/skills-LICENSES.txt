@@ -53,7 +53,7 @@ Apache License 2.0
 
 Applies to getsentry/skills content listed above.
 
-Cloudflare's root license contains the standard Apache License, Version 2.0 text. getsentry/skills also includes this copyright notice after the standard text:
+getsentry/skills includes this copyright notice after the standard Apache License, Version 2.0 text:
 
 Copyright 2025 Functional Software, Inc. dba Sentry
 
