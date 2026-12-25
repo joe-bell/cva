@@ -8,11 +8,15 @@ overrides:
   # Security advisories in transitive development dependencies. Drop each entry
   # once every dependent resolves a patched version on its own.
   "brace-expansion@^5.0.0": "^5.0.12" # GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895
+  "css-select@^6.0.0": "^7.0.0" # domutils 3.x: GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w (svgo)
+  "css-what@^7.0.0": "^8.1.0" # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (svgo)
   "devalue": "^5.9.2" # GHSA-9rgm-9g3h-6x36
   "fast-uri@^3.0.0": "^3.1.9" # GHSA advisories fixed in 3.1.9 (ajv)
+  "hast-util-from-html@^2.0.0": "^2.1.0" # parse5 7.x: GHSA-wp8c-jm64-5g84 (rehype-parse)
   "http-cache-semantics@^4.0.0": "^4.3.0" # GHSA-ch52-4w7c-c8xp
   "nanoid@^5.0.0": "^5.1.16" # GHSA-28wg-ghj8-5hjv
   "postcss-selector-parser@^6.0.0": "^6.1.5" # fixed in 6.1.5 (postcss-nested)
+  "semver@^7.0.0": "^7.8.6" # GHSA-rfgr-cjwv-66j6
   "sharp": "^0.35.5" # GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w
   "skill-check>minimatch": "^11.0.10" # GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w
   "smol-toml@^1.0.0": "^1.8.1" # GHSA-r4xh-jqrq-34v2
