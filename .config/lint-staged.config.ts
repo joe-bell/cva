@@ -1,4 +1,4 @@
-import { dirname, relative } from "node:path";
+import { relative } from "node:path";
 import type { Configuration } from "lint-staged";
 
 const skillInput =
@@ -15,10 +15,6 @@ export default {
   "{.config/*.{mts,ts},.config/tsconfig.*.json,.github/scripts/*.ts}": () =>
     "pnpm check:scripts",
   "package.json": () => "pnpm syncpack:lint",
-  "**/wrangler.jsonc": (filenames) =>
-    filenames.map(
-      (filename) => `pnpm --dir '${dirname(filename)}' exec wrangler types`,
-    ),
   // Skill inputs are all non-code files, so the skills lint runs here, after
   // Prettier has rewritten them. A separate entry would run concurrently with
   // this one and could read a file while Prettier writes it.

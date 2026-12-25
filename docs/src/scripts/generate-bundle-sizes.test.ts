@@ -470,10 +470,10 @@ describe("workspace scripts", () => {
     expect(root.scripts).not.toHaveProperty("build:bundle-size-reports");
     expect(docs.scripts).toMatchObject({
       prebuild: generator,
-      build: "wrangler types && astro check && astro build",
-      dev: "pnpm prebuild && wrangler types && astro dev",
-      preview: "pnpm build && wrangler dev",
-      start: "pnpm prebuild && wrangler types && astro dev",
+      build: "cf workers types && astro check && astro build",
+      dev: "pnpm prebuild && cf workers types && astro dev",
+      preview: "pnpm build && astro preview",
+      start: "pnpm prebuild && cf workers types && astro dev",
     });
     expect(docs.scripts).not.toHaveProperty("predev");
     expect(docs.scripts).not.toHaveProperty("prestart");
