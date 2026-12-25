@@ -6,16 +6,14 @@ The [cva.style](https://cva.style/) documentation site serves the stable package
 
 Run these from the repository root.
 
-| Command                                             | Purpose                                                                                                                        |
-| :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm --filter docs dev`                            | Start Astro's authoring server. It does not run the production Worker request negotiation.                                     |
-| `pnpm --filter docs build`                          | Type-check and build the static site, Markdown mirrors, and generated Wrangler deployment configuration.                       |
-| `pnpm --filter docs preview`                        | Build, then run `wrangler dev` against the generated Worker and assets. Use this to check production request handling locally. |
-| `pnpm --filter docs exec wrangler deploy --dry-run` | Validate the generated Worker deployment bundle without deploying it.                                                          |
+| Command                                                                    | Purpose                                                                                                       |
+| :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| `pnpm --filter docs dev`                                                   | Start Astro's authoring server. It does not run the production Worker request negotiation.                    |
+| `pnpm --filter docs build`                                                 | Type-check and build the static site, Markdown mirrors, and the Worker into Cloudflare's Build Output.        |
+| `pnpm --filter docs preview`                                               | Build, then serve the Build Output through the Worker. Use this to check production request handling locally. |
+| `pnpm --filter docs exec cf deploy --prebuilt --mode production --dry-run` | Validate the built Worker, assets, and bindings without deploying them.                                       |
 
-`astro preview` is not a production-equivalent preview for this site. The static build's generated Wrangler configuration restores the Worker entry point and the `ASSETS` binding after the Cloudflare adapter writes its asset configuration, so use the `preview` command above when testing deployment behavior.
-
-Docs `prebuild` runs [`src/scripts/generate-bundle-sizes.ts`](./src/scripts/generate-bundle-sizes.ts) before `build`. Docs `dev` and `start` call it before Wrangler and Astro. Docs `preview` runs `build`, which runs `prebuild`.
+Docs `prebuild` runs [`src/scripts/generate-bundle-sizes.ts`](./src/scripts/generate-bundle-sizes.ts) before `build`. Docs `dev` and `start` call it before generating Worker types and starting Astro. Docs `preview` runs `build`, which runs `prebuild`.
 
 The generator removes stale `docs/.generated/bundle-sizes.json`. It runs each package's Size Limit CLI from its package directory against existing `dist` files. It validates stable `dist/index.js` and beta `dist/index.cjs`, then atomically writes `docs/.generated/bundle-sizes.json`.
 
@@ -35,9 +33,9 @@ The Worker is intentionally small: it serves built assets and negotiates between
 
 ## Deployment
 
-The checked-in [wrangler.jsonc](./wrangler.jsonc) is the source configuration. Astro writes the deployable configuration to `dist/client/wrangler.json`; the `workerConfig` build integration validates and completes that generated file after the adapter finishes. Do not edit the generated file by hand.
+The checked-in [cloudflare.config.ts](./cloudflare.config.ts) is the source configuration. The build writes the deployable Worker, assets, and configuration to `.cloudflare/output/v1/`. The Cloudflare adapter treats a fully static site as assets only, so the `workerEntrypoint` build integration bundles [`src/worker.ts`](./src/worker.ts) into that output after the adapter finishes. Do not edit the generated files by hand. Workers Builds deploys the prebuilt output with `cf deploy --prebuilt --mode production`.
 
-Cloudflare Workers Builds watch paths are trigger settings, not `wrangler.jsonc` fields. They can be managed through the Cloudflare Builds API or the dashboard under **Settings → Build → Build watch paths**, and they are repository-root-relative.
+Cloudflare Workers Builds watch paths are trigger settings, not `cloudflare.config.ts` fields. They can be managed through the Cloudflare Builds API or the dashboard under **Settings → Build → Build watch paths**, and they are repository-root-relative.
 
 - `docs/*`
 - `examples/beta/react-with-tailwindcss/*`: the Tools page imports its button and gallery source from this example.

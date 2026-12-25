@@ -7,8 +7,9 @@ import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import { orderRedirects } from "./src/integrations/order-redirects";
 import { markdownMirrors } from "./src/integrations/markdown-mirrors";
-import { workerConfig } from "./src/integrations/worker-config";
 import { versionRedirects } from "./src/integrations/version-redirects";
+import { workerEntrypoint } from "./src/integrations/worker-entrypoint";
+import cloudflareConfig from "./cloudflare.config";
 
 const site = "https://cva.style";
 const googleAnalyticsId = "G-E8Z8HL9WXF";
@@ -27,6 +28,9 @@ export default defineConfig({
   site,
   output: "static",
   session: false,
+  // Starlight 0.43 follows Astro's scoped style strategy instead of forcing
+  // `where`; keep `where` so scoped styles keep their low specificity.
+  scopedStyleStrategy: "where",
   adapter: cloudflare({
     imageService: "compile",
     prerenderEnvironment: "node",
@@ -312,7 +316,7 @@ export default defineConfig({
     }),
     orderRedirects(),
     markdownMirrors(),
-    workerConfig(),
+    workerEntrypoint(cloudflareConfig.worker.entrypoint),
     versionRedirects({
       docs: "src/content/docs",
       versions: versions.map(({ slug }) => slug),

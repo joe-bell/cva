@@ -5,4 +5,3 @@ coverage
 dist
 pnpm-lock.yaml
 skills-lock.json
-worker-configuration.d.ts

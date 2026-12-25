@@ -1,6 +1,7 @@
 # build output
 dist/
 .wrangler/
+.cloudflare/
 # generated types
 .astro/
 

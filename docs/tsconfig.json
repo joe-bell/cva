@@ -12,6 +12,10 @@
       }
     ]
   },
-  "exclude": ["${configDir}/dist"],
-  "include": ["${configDir}/.astro/types.d.ts", "${configDir}/**/*"]
+  "exclude": ["${configDir}/.cloudflare/output"],
+  "include": [
+    "${configDir}/.astro/types.d.ts",
+    "${configDir}/.cloudflare/types/index.d.ts",
+    "${configDir}/**/*"
+  ]
 }

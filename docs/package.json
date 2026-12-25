@@ -5,19 +5,19 @@
   "scripts": {
     "astro": "astro",
     "prebuild": "node ./src/scripts/generate-bundle-sizes.ts",
-    "build": "wrangler types && astro check && astro build",
-    "dev": "pnpm prebuild && wrangler types && astro dev",
-    "preview": "pnpm build && wrangler dev",
-    "start": "pnpm prebuild && wrangler types && astro dev"
+    "build": "cf workers types && astro check && astro build",
+    "dev": "pnpm prebuild && cf workers types && astro dev",
+    "preview": "pnpm build && astro preview",
+    "start": "pnpm prebuild && cf workers types && astro dev"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
-    "@astrojs/cloudflare": "14.4.9",
-    "@astrojs/markdown-satteri": "0.4.7",
-    "@astrojs/starlight": "0.42.0",
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/starlight": "0.43.3",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@astrojs/ts-plugin": "1.10.9",
-    "astro": "7.4.13",
+    "astro": "7.5.1",
     "class-variance-authority": "workspace:*",
     "cva": "workspace:*",
     "date-fns": "4.1.0",
@@ -27,7 +27,7 @@
     "rehype-remark": "^10.0.1",
     "remark-gfm": "^4.0.1",
     "remark-stringify": "^11.0.0",
-    "starlight-llms-txt": "0.11.0",
+    "starlight-llms-txt": "0.12.0",
     "starlight-versions": "^0.10.1",
     "tailwindcss": "^4.3.0",
     "tiny-invariant": "1.3.3",
@@ -38,11 +38,10 @@
     "@tailwindcss/vite": "^4.2.4",
     "@types/hast": "^3.0.5",
     "@types/node": "24.13.2",
-    "jsonc-parser": "3.3.1",
-    "satteri": "0.10.5",
+    "cf": "1.1.0",
+    "satteri": "0.11.7",
     "typescript": "6.0.3",
-    "vite": "^8.1.6",
-    "wrangler": "^4.168.0"
+    "vite": "^8.1.6"
   },
   "engines": {
     "node": "24"
