@@ -12,7 +12,7 @@
     {
       "actor_id": 7349341,
       "actor_type": "User",
-      "bypass_mode": "always"
+      "bypass_mode": "pull_request"
     }
   ],
   "rules": [
