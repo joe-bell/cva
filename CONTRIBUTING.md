@@ -122,20 +122,30 @@ To reproduce that table locally before pushing, run `pnpm bench:preview`. It ins
 
 A trade-off with using a personal repo is that permissions are fairly locked-down. In the mean-time releases will be made manually by the project owner.
 
-Version bumps (the `version` field in `packages/*/package.json`) are part of that manual release process — they happen only on `main`, cut by the project owner, as their own commit separate from any feature/fix work. Don't include a version bump in a feature or fix branch/PR, even if you're an agent implementing a versioned change like "cut vX.Y.Z" — leave that step to the owner on `main`.
+Version bumps (the `version` field in `packages/*/package.json`) are part of that manual release process — they are cut by the project owner, in their own PR separate from any feature/fix work. Don't include a version bump in a feature or fix branch/PR, even if you're an agent implementing a versioned change like "cut vX.Y.Z" — leave that step to the owner.
 
 ### Publishing a release (project owner)
 
-Release one package at a time, from `main`. For a package `<package>` (`cva` or `class-variance-authority`) at a new `<version>`:
+The `main` ruleset blocks direct pushes, including the owner's, so the version bump lands through its own PR. Release one package at a time, from `main`. For a package `<package>` (`cva` or `class-variance-authority`) at a new `<version>`:
 
 1. Check out `main` and make sure it's up to date: `git checkout main && git pull`.
 2. For a `cva` beta, complete the [beta migration guidance](#beta-migration-guidance-cva-releases-only) review before bumping the version. Either confirm that consumers need no migration or land the skill update first.
 3. Bump the `version` field in that package's `package.json` — the only place the version changes.
-4. Commit the bump on its own, using the version as the message: `git commit -am "<package>@<version>"` (e.g. `cva@1.0.0-beta.7`).
-5. Push `main`: `git push origin main`.
-6. Tag the commit `v<version>` and push the tag:
+4. Commit the bump on its own branch, using the version as the message (e.g. `cva@1.0.0-beta.7`), and open a PR with the same title:
 
    ```sh
+   git switch --create release/v<version>
+   git commit -am "<package>@<version>"
+   git push --set-upstream origin release/v<version>
+   gh pr create --title "<package>@<version>" --body "Release <package>@<version>."
+   ```
+
+5. Merge the PR once its checks pass.
+6. Update `main`, check that the latest commit is the version bump, then tag it `v<version>` and push the tag:
+
+   ```sh
+   git checkout main && git pull
+   git log -1 --oneline        # <package>@<version> (#<pr>)
    git tag v<version>          # e.g. v1.0.0-beta.7
    git push origin v<version>
    ```
