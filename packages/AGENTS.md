@@ -12,6 +12,6 @@ Keep it current as the [root guide](../AGENTS.md#keeping-this-guide-current-self
 
 - For a package-owned CSS asset, use tsdown's `copy` plus `exports.customExports` with `isPublish` so workspace consumers resolve `src/` and packed consumers resolve `dist/`; use a CSS `sideEffects` glob to preserve stylesheet imports without disabling JavaScript tree shaking. Keep the strict attw checks for JavaScript entries and exclude only the CSS entry, then verify a normal import from the packed package instead of adding a fake TypeScript declaration.
 
-- Keep size-limit's scoped esbuild override in `pnpm-workspace.yaml`; docs tooling can upgrade independently. The `@size-limit/esbuild>esbuild` pin is a measurement input, not a bundle input: moving it changes the measured sizes while `dist/` stays byte-identical, so pin the lowest patched version. Re-measure and re-step the affected caps whenever that pin moves. Past measurements: [bundle-size decisions](./cva/DECISIONS.md#bundle-size).
+- Moving the `@size-limit/esbuild>esbuild` pin changes the measured sizes while `dist/` stays byte-identical; re-step the affected caps whenever it moves. Docs tooling can upgrade independently. Past measurements: [bundle-size decisions](./cva/DECISIONS.md#bundle-size).
 
-- A Tailwind custom variant can nest a lower layer inside `utilities` (`utilities.base`), rather than target Tailwind's top-level `base` layer. Treat `base:` as defaults: ordinary matching state, responsive, and dark utilities still win through layer precedence, and class order does not merge them.
+- Type assertions in `*.test.ts` pass through each package's `tsc` gate, but Vitest needs them inside a runtime `test()` to discover the file.

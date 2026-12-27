@@ -53,24 +53,25 @@ Until `cva@1.0.0` stable ships, every PR that changes `packages/cva` runtime beh
 
 ## Skills
 
-Skills live in two places: **[`skills/`](./skills)** is the single source of truth for the published skills distributed to `cva` users, and **`.agents/skills/`** for the contributor skills only this repo's maintainers use. Before touching any skill, read [`.agents/AGENTS.md`](./.agents/AGENTS.md), and [`skills/AGENTS.md`](./skills/AGENTS.md) for a published one. Invoke the matching skill before working in an area it covers.
+Skills live in two places: **[`skills/`](./skills)** is the single source of truth for the published skills distributed to `cva` users, and **`.agents/skills/`** for the contributor skills only this repo's maintainers use. Before touching any skill or its mirrors, read [`.agents/AGENTS.md`](./.agents/AGENTS.md), and [`skills/AGENTS.md`](./skills/AGENTS.md) for a published one. Invoke the matching skill before working in an area it covers.
 
 - **Mirrors are symlinks.** `.claude/skills/<name>` and, for published skills, `.agents/skills/<name>` are committed relative symlinks to the canonical copy. Never edit through them or add real files there. None of this is mechanically enforced, so fix the mirrors in the same change as the skill, and warn about drift you didn't cause.
-- **Adding or updating a skill is like adding a dependency.** Install only from a verified, well-known publisher's GitHub repository, pinned to a commit whose every file you have read, with the pinned CLI (`npx --yes skills@1.5.24 add …`). Never run a bare `npx skills`, or the CLI's `update` or `check` commands. Never trust a skills.sh listing, rank, install count or audit badge. Recommend, rather than install, a skill you doubt.
+- **Adding or updating a skill is like adding a dependency.** Install only from a verified, well-known publisher's GitHub repository, pinned to a commit whose every file you have read, with the pinned CLI (`npx --yes skills@1.5.24 add …`). Never run a bare `npx skills`, or the CLI's `update` or `check` commands. Never trust a skills.sh listing, rank, install count or audit badge. Recommend, rather than install, a skill you doubt. If a task would benefit from a skill we don't have, look for one and recommend it; if one is stale or unused, update or remove it.
 - **Don't format or hand-edit vendored skill files** beyond documented tweaks, or edit `skills-lock.json` hashes by hand.
 - If consumers need to act on a `cva` change, update `cva-migrate` in the same PR. Do not tag a release with a known migration gap.
+- The `pnpm` and `vitest` skills cover other versions too, so check their version-sensitive guidance against this repo's pins.
 - There is deliberately no `astro` skill: query the official Astro Docs MCP server instead (see [MCP servers](#mcp-servers-mcpjson)).
 
 ## MCP servers (`.mcp.json`)
 
-[`.mcp.json`](./.mcp.json) at the repo root is the **single source of truth** for project MCP server config (Claude Code reads it directly); editor-specific configs only ever mirror it:
+[`.mcp.json`](./.mcp.json) at the repo root is the **single source of truth** for project MCP server config; editor-specific configs only ever mirror it:
 
 - **VS Code** — [`.vscode/mcp.json`](./.vscode/mcp.json) uses a different schema (`servers`, not `mcpServers`), so it can't be a symlink: it's a real file in plain JSON, no comments.
 - **Zed** — the `context_servers` block in [`.zed/settings.json`](./.zed/settings.json) has its own schema too (`url` for remote servers).
 
 Neither is mechanically enforced: change both by hand in the same commit as `.mcp.json`, keep this section accurate, and warn about drift you didn't cause. Add a mirror entry here if we ever support another editor/agent config.
 
-Currently configured: the official [Astro Docs MCP server](https://github.com/withastro/docs-mcp) (streamable HTTP at `https://mcp.docs.astro.build/mcp`), replacing an `astro` skill.
+Currently configured: the official [Astro Docs MCP server](https://github.com/withastro/docs-mcp) (streamable HTTP at `https://mcp.docs.astro.build/mcp`).
 
 Curate the server list like the skills: recommend (or add) a server when recurring work would benefit, remove one that stops earning its place — updating every mirror and this section in the same change — and stick to official/reputable endpoints over HTTPS.
 
@@ -121,6 +122,8 @@ Cross-cutting lessons that don't fit a section above; see [Keeping this guide cu
 - Advisories in transitive development dependencies are fixed with scoped `overrides` in [`pnpm-workspace.yaml`](./pnpm-workspace.yaml), each carrying its GHSA id so the entry can be dropped once every dependent resolves a patched version on its own. Verify an override with `pnpm audit` **and** a full `pnpm install` — its `prepare` runs both package builds, which is where a bad override surfaces.
 
 - [`registry.json`](./registry.json) is a shadcn registry read live from `main` at install time. Update its `files[].path` in the same commit as any move of its source in `examples/beta/react-with-cn`, and keep `dependencies` on `cva@beta` until the npm `latest` dist-tag stops pointing at `0.0.0`.
+- A Tailwind custom variant can nest a lower layer inside `utilities` (`utilities.base`), rather than target Tailwind's top-level `base` layer. Treat `base:` as defaults: ordinary matching state, responsive, and dark utilities still win through layer precedence, and class order does not merge them.
+- After a manual lockfile importer correction, verify the affected example’s resolved dependency versions. If `pnpm install --frozen-lockfile` reports “Already up to date” but leaves stale links, remove only that example’s disposable `node_modules` directory and reinstall with the frozen lockfile before building.
 - Keep size-limit's scoped esbuild override (`@size-limit/esbuild>esbuild`) in `pnpm-workspace.yaml` at the lowest patched version, and re-measure the bundle budgets whenever it moves (see [`packages/AGENTS.md`](./packages/AGENTS.md)).
 - Repository-owned Node scripts and JavaScript-tool configs use TypeScript. Keep root tooling and `.github/scripts/**` in [`.config/tsconfig.scripts.json`](./.config/tsconfig.scripts.json), keep example configs in their local TypeScript checks, and set up the pinned Node 24 before a workflow executes a `.ts` file directly.
 - `pnpm test` enforces **100% coverage thresholds** (see `coverage` in [`.config/vitest.config.ts`](./.config/vitest.config.ts)) over `packages/*/src`, `test/bench/scripts`, and `.github/scripts`. New or changed code in those paths needs colocated tests in the same change or the CI `test` job fails.

@@ -10,4 +10,4 @@ Keep it current as the [root guide](../AGENTS.md#keeping-this-guide-current-self
 
 - [`registry.json`](../registry.json) at the repo root is a [shadcn registry](https://ui.shadcn.com/docs/registry/github): `pnpm dlx shadcn@latest add joe-bell/cva/cn` reads it and its `files[].path` sources live from `main` at install time, with no published artifact. That makes `examples/beta/react-with-cn/src/cva.config.ts` a user-facing install source, so edit it deliberately, update the `path` in the same commit as any move, and keep `dependencies` on `cva@beta` until the npm `latest` dist-tag stops pointing at `0.0.0`.
 
-- After a manual lockfile importer correction, verify the affected example’s resolved dependency versions. If `pnpm install --frozen-lockfile` reports “Already up to date” but leaves stale links, remove only that example’s disposable `node_modules` directory and reinstall with the frozen lockfile before building.
+- The docs Tools page imports some example sources with Vite `?raw`. When moving a source file, search `docs/src` for its path, then follow [Docs writing](../docs/AGENTS.md#docs-writing).
