@@ -4,7 +4,7 @@
 
 Applies when working under `.agents` or `.claude/skills`, or when adding, updating or removing any skill. Rules for the content of the published skills live in [`skills/AGENTS.md`](../skills/AGENTS.md).
 
-These are the same durable learnings the root [`AGENTS.md`](../AGENTS.md) records, scoped here so they load only when relevant. Keep them current the same way — see [Keeping this guide current](../AGENTS.md#keeping-this-guide-current-self-improving).
+Keep it current as the [root guide](../AGENTS.md#keeping-this-guide-current-self-improving) describes.
 
 Skills live in two places, and which one is canonical depends on the skill's audience.
 
@@ -29,7 +29,7 @@ Vendored skill files under `.agents/skills` are excluded from Prettier ([`.prett
 
 Top-level skills (canonical in [`skills/`](../skills), mirrored at `.agents/skills/<name>` and `.claude/skills/<name>`):
 
-- `cva-best-practices` and `cva-migrate` — both hand-maintained and intentionally absent from `skills-lock.json`. Their rules, and the check to run before every `cva` beta version bump, are in [`skills/AGENTS.md`](../skills/AGENTS.md).
+- `cva-best-practices` and `cva-migrate` — both hand-maintained and intentionally absent from `skills-lock.json`. Their rules are in [`skills/AGENTS.md`](../skills/AGENTS.md).
 
 Contributor skills (canonical in `.agents/skills/`):
 

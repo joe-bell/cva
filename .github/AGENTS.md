@@ -4,7 +4,7 @@
 
 Applies when working under `.github` — workflows, the Cloudflare watch-path policy, and the required checks they produce.
 
-These are the same durable learnings the root [`AGENTS.md`](../AGENTS.md) records, scoped here so they load only when relevant. Keep them current the same way — see [Keeping this guide current](../AGENTS.md#keeping-this-guide-current-self-improving).
+Keep it current as the [root guide](../AGENTS.md#keeping-this-guide-current-self-improving) describes.
 
 - `cloudflare / gate` passes without Cloudflare only when the PR head watched Git tree matches its merge base. When that watched tree has changed, same-repository PRs require a successful `Workers Builds: cva` check on the current head or an ancestor with the identical watched tree. Ancestor reuse scans at most 100 commits; longer histories check only the current head. Cloudflare does not report Workers Builds checks for watched cross-repository PRs, so the gate fails those immediately and requires an owner review plus ruleset bypass. An absent, pending, malformed, or failed result blocks until a rerun. It does not prove a synthetic merge result and remains an ordinary PR-controlled workflow, so review its workflow, script, and desired watch-path JSON as security-sensitive and never switch it to `pull_request_target`.
 

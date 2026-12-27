@@ -4,7 +4,7 @@
 
 Applies when working under `test/bench`.
 
-These are the same durable learnings the root [`AGENTS.md`](../../AGENTS.md) records, scoped here so they load only when relevant. Keep them current the same way — see [Keeping this guide current](../../AGENTS.md#keeping-this-guide-current-self-improving).
+Keep it current as the [root guide](../../AGENTS.md#keeping-this-guide-current-self-improving) describes.
 
 - [`test/bench/scripts/baselines.ts`](./scripts/baselines.ts) installs published baselines with `pnpm add --ignore-scripts` so npm lifecycle scripts in baseline packages cannot run in the untrusted CI job.
 
