@@ -21,7 +21,6 @@ overrides:
   "skill-check>minimatch": "^11.0.10" # GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w
   "smol-toml@^1.0.0": "^1.8.1" # GHSA-r4xh-jqrq-34v2
   "source-map-js@^1.0.0": "^1.2.2" # GHSA-68fv-2mgg-jv7q
-  "undici@^7.0.0": "^7.30.1" # GHSA-rfgv-xxqx-mfg5, GHSA-w293-vg96-wgc3, GHSA-2m5v-pch6-74hx and others
   "undici@^8.0.0": "^8.12.2" # fixed in 8.12.2 (unifont)
   "ws@^8.0.0": "^8.23.0" # GHSA-37g9-w4hg-h9qr (miniflare)
   "yaml@^2.0.0": "^2.8.3" # GHSA-48c2-rrv3-qjmp
