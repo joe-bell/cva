@@ -47,6 +47,8 @@ async function fetchDownloads(fetchImpl: FetchImpl): Promise<WeeklyDownloads> {
   const end = stable?.end;
   if (typeof end !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(end))
     throw new Error(`Invalid end date: ${end}`);
+  if (reports["cva"]?.end !== end)
+    throw new Error("The reports cover different weeks.");
 
   const baseline = snapshot.downloads.packages;
   return {
@@ -68,46 +70,51 @@ async function fetchStars(fetchImpl: FetchImpl) {
   return plausibleCount(repository.stargazers_count, snapshot.stars);
 }
 
-function jsonResponse(stats: ProjectStats, maxAge: number) {
-  return Response.json(stats, {
+function jsonResponse(value: unknown, maxAge: number) {
+  return Response.json(value, {
     headers: { "Cache-Control": `public, max-age=${maxAge}` },
   });
 }
 
 /**
- * Serves weekly npm downloads and GitHub stars, cached at the edge for a week.
- * A source that fails returns its checked-in value and is retried after five
- * minutes, so an outage does not cause a call on every request.
+ * Serves weekly npm downloads and GitHub stars. Each source is cached at the
+ * edge for a week under its own key, so one failing does not expire the other.
+ * A failure is cached as the checked-in value for five minutes, so an outage
+ * does not cause a call on every request.
  */
 export async function statsResponse(
   request: Request,
   { cache, waitUntil, fetchImpl = fetch }: StatsContext,
 ) {
-  if (request.method !== "GET")
-    return new Response(null, { status: 405, headers: { Allow: "GET" } });
+  if (request.method !== "GET" && request.method !== "HEAD")
+    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
 
-  // Drop the query string so that it cannot bypass the cache.
-  const key = new URL(new URL(request.url).pathname, request.url).toString();
-  const cached = await cache.match(key);
-  // Build a new response instead of returning the cached one: its `Age` header
-  // would make browsers treat the stats as already stale.
-  if (cached) return jsonResponse(await cached.json(), BROWSER_TTL);
+  async function cachedSource<T>(
+    name: string,
+    load: (fetchImpl: FetchImpl) => Promise<T>,
+    checkedIn: T,
+  ): Promise<T> {
+    const key = new URL(`/api/stats/${name}`, request.url).toString();
+    const cached = await cache.match(key);
+    if (cached) return cached.json();
 
-  let edgeTtl = EDGE_TTL;
-  function useCheckedIn<T>(name: string, value: T) {
-    return (error: unknown) => {
+    let value = checkedIn;
+    let maxAge = RETRY_TTL;
+    try {
+      value = await load(fetchImpl);
+      maxAge = EDGE_TTL;
+    } catch (error) {
       console.warn(`Could not read ${name}: ${error}`);
-      edgeTtl = RETRY_TTL;
-      return value;
-    };
+    }
+    waitUntil(cache.put(key, jsonResponse(value, maxAge)));
+    return value;
   }
+
   const [downloads, stars] = await Promise.all([
-    fetchDownloads(fetchImpl).catch(
-      useCheckedIn("npm downloads", snapshot.downloads),
-    ),
-    fetchStars(fetchImpl).catch(useCheckedIn("GitHub stars", snapshot.stars)),
+    cachedSource("downloads", fetchDownloads, snapshot.downloads),
+    cachedSource("stars", fetchStars, snapshot.stars),
   ]);
-  const stats = { downloads, stars };
-  waitUntil(cache.put(key, jsonResponse(stats, edgeTtl)));
-  return jsonResponse(stats, BROWSER_TTL);
+  const stats: ProjectStats = { downloads, stars };
+  const response = jsonResponse(stats, BROWSER_TTL);
+  return request.method === "HEAD" ? new Response(null, response) : response;
 }

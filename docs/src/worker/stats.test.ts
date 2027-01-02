@@ -20,6 +20,7 @@ function setup({
   github = () => Response.json({ stargazers_count: 7_000 }),
 } = {}) {
   const entries = new Map<string, Response>();
+  const waitUntil = vi.fn();
   const cache = {
     match: async (key: RequestInfo | URL) => entries.get(String(key))?.clone(),
     put: async (key: RequestInfo | URL, response: Response) => {
@@ -30,10 +31,12 @@ function setup({
     input === DOWNLOADS_ENDPOINT ? npm() : github(),
   );
   return {
-    entries,
+    edgeCache: (name: string) =>
+      entries.get(`${url}/${name}`)?.headers.get("Cache-Control"),
     fetchImpl,
+    waitUntil,
     get: (request = new Request(url)) =>
-      statsResponse(request, { cache, waitUntil: () => {}, fetchImpl }),
+      statsResponse(request, { cache, waitUntil, fetchImpl }),
   };
 }
 
@@ -48,37 +51,40 @@ afterEach(() => {
 
 describe("statsResponse", () => {
   it("combines both sources and caches them for a week", async () => {
-    const { entries, fetchImpl, get } = setup();
+    const { edgeCache, fetchImpl, get, waitUntil } = setup();
     const response = await get();
 
     await expect(response.json()).resolves.toEqual(stats);
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
-    expect(entries.get(url)?.headers.get("Cache-Control")).toBe(
-      "public, max-age=604800",
-    );
-    expect(fetchImpl.mock.calls.map(([input]) => input)).toEqual([
-      DOWNLOADS_ENDPOINT,
-      STARS_ENDPOINT,
+    expect(edgeCache("downloads")).toBe("public, max-age=604800");
+    expect(edgeCache("stars")).toBe("public, max-age=604800");
+    expect(waitUntil.mock.calls).toEqual([
+      [expect.any(Promise)],
+      [expect.any(Promise)],
     ]);
-    expect(fetchImpl.mock.calls[1]?.[1].headers).toEqual({
-      "User-Agent": "cva.style",
-    });
+    const init = {
+      headers: { "User-Agent": "cva.style" },
+      redirect: "manual",
+      signal: expect.any(AbortSignal),
+    };
+    expect(fetchImpl.mock.calls).toEqual([
+      [DOWNLOADS_ENDPOINT, init],
+      [STARS_ENDPOINT, init],
+    ]);
   });
 
   it("serves the cached stats whatever the query string", async () => {
-    const { entries, fetchImpl, get } = setup();
+    const { fetchImpl, get } = setup();
     await get();
-    entries.get(url)?.headers.set("Age", "500000");
     const response = await get(new Request(`${url}?bust=1`));
 
     await expect(response.json()).resolves.toEqual(stats);
-    expect(response.headers.get("Age")).toBeNull();
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it("returns the checked-in stars and retries soon when GitHub fails", async () => {
-    const { entries, get } = setup({
+  it("returns the checked-in stars and retries only GitHub soon when it fails", async () => {
+    const { edgeCache, get } = setup({
       github: () => new Response(null, { status: 403 }),
     });
 
@@ -86,11 +92,10 @@ describe("statsResponse", () => {
       ...stats,
       stars: snapshot.stars,
     });
-    expect(entries.get(url)?.headers.get("Cache-Control")).toBe(
-      "public, max-age=300",
-    );
+    expect(edgeCache("stars")).toBe("public, max-age=300");
+    expect(edgeCache("downloads")).toBe("public, max-age=604800");
     expect(console.warn).toHaveBeenCalledExactlyOnceWith(
-      "Could not read GitHub stars: Error: HTTP 403",
+      "Could not read stars: Error: HTTP 403",
     );
   });
 
@@ -104,8 +109,18 @@ describe("statsResponse", () => {
         "class-variance-authority": { downloads: 92_000_000, end: "soon" },
       },
     ],
-    ["an implausibly low count", { ...reports, cva: { downloads: 0 } }],
-    ["a count that is not a number", { ...reports, cva: { downloads: "4M" } }],
+    [
+      "different weeks",
+      { ...reports, cva: { ...reports.cva, end: "2027-01-07" } },
+    ],
+    [
+      "an implausibly low count",
+      { ...reports, cva: { ...reports.cva, downloads: 0 } },
+    ],
+    [
+      "a count that is not a number",
+      { ...reports, cva: { ...reports.cva, downloads: "4M" } },
+    ],
   ])("returns the checked-in downloads for %s", async (_label, data) => {
     const { get } = setup({ npm: () => Response.json(data) });
 
@@ -126,12 +141,20 @@ describe("statsResponse", () => {
     await expect(response.json()).resolves.toEqual(stats);
   });
 
-  it("allows only GET", async () => {
+  it("answers HEAD without a body", async () => {
+    const response = await setup().get(new Request(url, { method: "HEAD" }));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
+  });
+
+  it("rejects other methods", async () => {
     const { fetchImpl, get } = setup();
     const response = await get(new Request(url, { method: "POST" }));
 
     expect(response.status).toBe(405);
-    expect(response.headers.get("Allow")).toBe("GET");
+    expect(response.headers.get("Allow")).toBe("GET, HEAD");
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
