@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDownloads, formatStars } from "./project-stats";
+import { formatDownloads } from "./project-stats";
 
 describe("project stats formatting", () => {
   it("formats the combined and per-package downloads", () => {
@@ -14,9 +14,5 @@ describe("project stats formatting", () => {
       "downloads-beta": "3.9M",
       "downloads-end": "December 26, 2026",
     });
-  });
-
-  it("formats stars", () => {
-    expect(formatStars(6_933)).toEqual({ stars: "6.9K" });
   });
 });

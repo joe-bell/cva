@@ -1,9 +1,13 @@
-export const DOWNLOADS_PATH = "/api/downloads";
-export const REPOSITORY = "joe-bell/cva";
+export const STATS_PATH = "/api/stats";
 
 export type WeeklyDownloads = {
   end: string;
   packages: Record<"class-variance-authority" | "cva", number>;
+};
+
+export type ProjectStats = {
+  downloads: WeeklyDownloads;
+  stars: number;
 };
 
 const compactNumber = new Intl.NumberFormat("en-US", {
@@ -29,8 +33,4 @@ export function formatDownloads({ end, packages }: WeeklyDownloads) {
     "downloads-beta": compactNumber.format(packages.cva),
     "downloads-end": utcDate.format(new Date(end)),
   };
-}
-
-export function formatStars(stars: number) {
-  return { stars: compactNumber.format(stars) };
 }

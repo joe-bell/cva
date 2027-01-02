@@ -5,15 +5,15 @@ import {
   isHtmlResponse,
   withAcceptVary,
 } from "./worker/negotiate";
-import { DOWNLOADS_PATH } from "./lib/project-stats";
-import { downloadsResponse } from "./worker/downloads";
+import { STATS_PATH } from "./lib/project-stats";
+import { statsResponse } from "./worker/stats";
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
-    if (url.pathname === DOWNLOADS_PATH) {
-      return downloadsResponse(request, {
-        cache: await caches.open("downloads"),
+    if (url.pathname === STATS_PATH) {
+      return statsResponse(request, {
+        cache: await caches.open("stats"),
         waitUntil: (promise) => ctx.waitUntil(promise),
       });
     }

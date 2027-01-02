@@ -3,7 +3,6 @@ import { getEntry } from "astro:content";
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
 import type { BundleSizePackage } from "../lib/bundle-size-sources";
-import { REPOSITORY, formatStars } from "../lib/project-stats";
 import WeeklyDownloads from "./weekly-downloads.astro";
 
 export interface Props {
@@ -23,31 +22,20 @@ if (stats === undefined) throw new Error("Missing project stats snapshot.");
   <Card title={bundleSize.data.formattedSize} icon="rocket">
     Minified and compressed with Brotli.
   </Card>
-  <Card
-    title={`<span data-stat="stars">${formatStars(stats.data.stars).stars}</span> GitHub stars`}
-    icon="star"
-  >
-    <a href={`https://github.com/${REPOSITORY}`}>Star cva on GitHub</a>
-  </Card>
 </CardGrid>
 
 <script>
   import {
-    DOWNLOADS_PATH,
-    REPOSITORY,
+    STATS_PATH,
     formatDownloads,
-    formatStars,
-    type WeeklyDownloads,
+    type ProjectStats,
   } from "../lib/project-stats";
 
-  async function fetchJson<T>(url: string): Promise<T> {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  }
-
-  function updateStats(text: Record<string, string>) {
-    for (const [stat, value] of Object.entries(text)) {
+  async function updateDownloads() {
+    const response = await fetch(STATS_PATH);
+    if (!response.ok) return;
+    const { downloads }: ProjectStats = await response.json();
+    for (const [stat, value] of Object.entries(formatDownloads(downloads))) {
       for (const element of document.querySelectorAll(
         `[data-stat="${stat}"]`,
       )) {
@@ -56,21 +44,6 @@ if (stats === undefined) throw new Error("Missing project stats snapshot.");
     }
   }
 
-  async function updateDownloads() {
-    const downloads = await fetchJson<WeeklyDownloads | null>(DOWNLOADS_PATH);
-    if (downloads) updateStats(formatDownloads(downloads));
-  }
-
-  // Ask GitHub from the browser: its API returned no stars to the deployed
-  // Worker, and its anonymous rate limit then applies to each visitor.
-  async function updateStars() {
-    const { stargazers_count: stars } = await fetchJson<{
-      stargazers_count: number;
-    }>(`https://api.github.com/repos/${REPOSITORY}`);
-    if (Number.isSafeInteger(stars)) updateStats(formatStars(stars));
-  }
-
-  // The page already shows the last known stats, so a failure changes nothing.
+  // The page already shows the checked-in numbers, so a failure changes nothing.
   updateDownloads().catch(() => {});
-  updateStars().catch(() => {});
 </script>
