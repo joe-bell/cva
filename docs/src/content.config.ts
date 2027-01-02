@@ -38,7 +38,7 @@ const bundleSizeSchema = z
 
 const countSchema = z.int().nonnegative();
 
-// Shown until the homepage script loads newer stats from the Worker.
+// Shown until the homepage script loads newer stats.
 const projectStatsSchema = z
   .object({
     downloads: z

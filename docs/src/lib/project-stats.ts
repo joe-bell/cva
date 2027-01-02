@@ -1,15 +1,9 @@
-export const PROJECT_STATS_PATH = "/api/stats";
+export const DOWNLOADS_PATH = "/api/downloads";
 export const REPOSITORY = "joe-bell/cva";
 
 export type WeeklyDownloads = {
   end: string;
   packages: Record<"class-variance-authority" | "cva", number>;
-};
-
-/** A source that could not be read is `null`, so the page keeps its own value. */
-export type ProjectStats = {
-  downloads: WeeklyDownloads | null;
-  stars: number | null;
 };
 
 const compactNumber = new Intl.NumberFormat("en-US", {

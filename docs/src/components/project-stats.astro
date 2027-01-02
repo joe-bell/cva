@@ -33,20 +33,20 @@ if (stats === undefined) throw new Error("Missing project stats snapshot.");
 
 <script>
   import {
-    PROJECT_STATS_PATH,
+    DOWNLOADS_PATH,
+    REPOSITORY,
     formatDownloads,
     formatStars,
-    type ProjectStats,
+    type WeeklyDownloads,
   } from "../lib/project-stats";
 
-  async function updateStats() {
-    const response = await fetch(PROJECT_STATS_PATH);
-    if (!response.ok) return;
-    const { downloads, stars }: ProjectStats = await response.json();
-    const text = {
-      ...(downloads && formatDownloads(downloads)),
-      ...(stars !== null && formatStars(stars)),
-    };
+  async function fetchJson<T>(url: string): Promise<T> {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  }
+
+  function updateStats(text: Record<string, string>) {
     for (const [stat, value] of Object.entries(text)) {
       for (const element of document.querySelectorAll(
         `[data-stat="${stat}"]`,
@@ -56,6 +56,21 @@ if (stats === undefined) throw new Error("Missing project stats snapshot.");
     }
   }
 
+  async function updateDownloads() {
+    const downloads = await fetchJson<WeeklyDownloads | null>(DOWNLOADS_PATH);
+    if (downloads) updateStats(formatDownloads(downloads));
+  }
+
+  // Ask GitHub from the browser: its API returned no stars to the deployed
+  // Worker, and its anonymous rate limit then applies to each visitor.
+  async function updateStars() {
+    const { stargazers_count: stars } = await fetchJson<{
+      stargazers_count: number;
+    }>(`https://api.github.com/repos/${REPOSITORY}`);
+    if (Number.isSafeInteger(stars)) updateStats(formatStars(stars));
+  }
+
   // The page already shows the last known stats, so a failure changes nothing.
-  updateStats().catch(() => {});
+  updateDownloads().catch(() => {});
+  updateStars().catch(() => {});
 </script>
