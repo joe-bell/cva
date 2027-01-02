@@ -13,11 +13,37 @@ const { package: packageName } = Astro.props;
 const bundleSize = await getEntry("bundleSizes", packageName);
 if (bundleSize === undefined)
   throw new Error(`Missing ${packageName} bundle size report.`);
+const stats = await getEntry("projectStats", "project-stats");
+if (stats === undefined) throw new Error("Missing project stats snapshot.");
 ---
 
 <CardGrid stagger>
-  <WeeklyDownloads />
+  <WeeklyDownloads downloads={stats.data.downloads} />
   <Card title={bundleSize.data.formattedSize} icon="rocket">
     Minified and compressed with Brotli.
   </Card>
 </CardGrid>
+
+<script>
+  import {
+    STATS_PATH,
+    formatDownloads,
+    type ProjectStats,
+  } from "../lib/project-stats";
+
+  async function updateDownloads() {
+    const response = await fetch(STATS_PATH);
+    if (!response.ok) return;
+    const { downloads }: ProjectStats = await response.json();
+    for (const [stat, value] of Object.entries(formatDownloads(downloads))) {
+      for (const element of document.querySelectorAll(
+        `[data-stat="${stat}"]`,
+      )) {
+        element.textContent = value;
+      }
+    }
+  }
+
+  // The page already shows the checked-in numbers, so a failure changes nothing.
+  updateDownloads().catch(() => {});
+</script>

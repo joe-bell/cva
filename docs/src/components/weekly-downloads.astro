@@ -1,16 +1,17 @@
 ---
-import { getEntry } from "astro:content";
 import { Card } from "@astrojs/starlight/components";
 
-const snapshot = await getEntry("weeklyDownloads", "npm-weekly-downloads");
-if (snapshot === undefined)
-  throw new Error("Missing weekly npm download snapshot.");
-const stable = snapshot.data.packages["class-variance-authority"];
-const beta = snapshot.data.packages.cva;
+import { formatDownloads, type WeeklyDownloads } from "../lib/project-stats";
+
+export interface Props {
+  downloads: WeeklyDownloads;
+}
+
+const text = formatDownloads(Astro.props.downloads);
 ---
 
 <Card
-  title={`${snapshot.data.total.formattedLong} weekly downloads`}
+  title={`<span data-stat="downloads-total">${text["downloads-total"]}</span> weekly downloads`}
   icon="download"
 >
   <details>
@@ -18,9 +19,9 @@ const beta = snapshot.data.packages.cva;
     <div class="overflow-x-auto">
       <table class="w-full table-fixed border-collapse text-sm/6">
         <caption class="sr-only">
-          Weekly npm downloads by package for the week ending {
-            snapshot.data.end.formatted
-          }
+          Weekly npm downloads by package for the week ending <span
+            data-stat="downloads-end">{text["downloads-end"]}</span
+          >
         </caption>
         <thead class="border-b border-gray-300 dark:border-gray-700">
           <tr>
@@ -54,7 +55,9 @@ const beta = snapshot.data.packages.cva;
             <td
               class="py-3 text-right text-gray-700 tabular-nums dark:text-gray-300"
             >
-              {stable.formatted}
+              <span data-stat="downloads-stable"
+                >{text["downloads-stable"]}</span
+              >
             </td>
           </tr>
           <tr>
@@ -72,7 +75,7 @@ const beta = snapshot.data.packages.cva;
             <td
               class="py-3 text-right text-gray-700 tabular-nums dark:text-gray-300"
             >
-              {beta.formatted}
+              <span data-stat="downloads-beta">{text["downloads-beta"]}</span>
             </td>
           </tr>
         </tbody>

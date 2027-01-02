@@ -19,8 +19,8 @@ name: dependabot
 # step alone.
 #
 # A push made with `GITHUB_TOKEN` leaves the pull request's `pull_request`
-# workflows at `action_required` (see weekly.yml), so approve the runs on the
-# repaired pull request to get its required checks.
+# workflows at `action_required`, so approve the runs on the repaired pull
+# request to get its required checks.
 on:
   pull_request:
     branches: [main]

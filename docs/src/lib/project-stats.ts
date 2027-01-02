@@ -1,0 +1,36 @@
+export const STATS_PATH = "/api/stats";
+
+export type WeeklyDownloads = {
+  end: string;
+  packages: Record<"class-variance-authority" | "cva", number>;
+};
+
+export type ProjectStats = {
+  downloads: WeeklyDownloads;
+  stars: number;
+};
+
+const compactNumber = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const compactLongNumber = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  compactDisplay: "long",
+  maximumFractionDigits: 1,
+});
+const utcDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+// Keys match the `data-stat` attributes that the homepage script updates.
+export function formatDownloads({ end, packages }: WeeklyDownloads) {
+  const stable = packages["class-variance-authority"];
+  return {
+    "downloads-total": compactLongNumber.format(stable + packages.cva),
+    "downloads-stable": compactNumber.format(stable),
+    "downloads-beta": compactNumber.format(packages.cva),
+    "downloads-end": utcDate.format(new Date(end)),
+  };
+}
