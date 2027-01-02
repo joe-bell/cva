@@ -31,6 +31,7 @@ function setup({
     input === DOWNLOADS_ENDPOINT ? npm() : github(),
   );
   return {
+    expire: (name: string) => entries.delete(`${url}/${name}`),
     edgeCache: (name: string) =>
       entries.get(`${url}/${name}`)?.headers.get("Cache-Control"),
     fetchImpl,
@@ -84,7 +85,7 @@ describe("statsResponse", () => {
   });
 
   it("returns the checked-in stars and retries only GitHub soon when it fails", async () => {
-    const { edgeCache, get } = setup({
+    const { edgeCache, expire, fetchImpl, get } = setup({
       github: () => new Response(null, { status: 403 }),
     });
 
@@ -97,6 +98,14 @@ describe("statsResponse", () => {
     expect(console.warn).toHaveBeenCalledExactlyOnceWith(
       "Could not read stars: Error: HTTP 403",
     );
+
+    expire("stars");
+    await get();
+    expect(fetchImpl.mock.calls.map(([input]) => input)).toEqual([
+      DOWNLOADS_ENDPOINT,
+      STARS_ENDPOINT,
+      STARS_ENDPOINT,
+    ]);
   });
 
   it.each([

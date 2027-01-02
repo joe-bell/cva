@@ -1,5 +1,9 @@
 import snapshot from "../content/project-stats.json";
-import type { ProjectStats, WeeklyDownloads } from "../lib/project-stats";
+import {
+  STATS_PATH,
+  type ProjectStats,
+  type WeeklyDownloads,
+} from "../lib/project-stats";
 
 export const DOWNLOADS_ENDPOINT =
   "https://api.npmjs.org/downloads/point/last-week/class-variance-authority,cva";
@@ -48,7 +52,7 @@ async function fetchDownloads(fetchImpl: FetchImpl): Promise<WeeklyDownloads> {
   if (typeof end !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(end))
     throw new Error(`Invalid end date: ${end}`);
   if (reports["cva"]?.end !== end)
-    throw new Error("The reports cover different weeks.");
+    throw new Error("The cva report is missing or covers a different week.");
 
   const baseline = snapshot.downloads.packages;
   return {
@@ -94,7 +98,7 @@ export async function statsResponse(
     load: (fetchImpl: FetchImpl) => Promise<T>,
     checkedIn: T,
   ): Promise<T> {
-    const key = new URL(`/api/stats/${name}`, request.url).toString();
+    const key = new URL(`${STATS_PATH}/${name}`, request.url).toString();
     const cached = await cache.match(key);
     if (cached) return cached.json();
 
