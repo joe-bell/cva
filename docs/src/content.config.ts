@@ -8,21 +8,8 @@ import { format } from "date-fns";
 
 const DECIMAL_UNITS = ["B", "KB", "MB", "GB", "TB", "PB"] as const;
 const NONBREAKING_SPACE = "\u00a0";
-const compactNumber = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-const compactLongNumber = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  compactDisplay: "long",
-  maximumFractionDigits: 1,
-});
 const decimalNumber = new Intl.NumberFormat("en-US", {
   maximumSignificantDigits: 3,
-});
-const utcDate = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "long",
-  timeZone: "UTC",
 });
 
 const bundleSizeSchema = z
@@ -49,66 +36,25 @@ const bundleSizeSchema = z
     };
   });
 
-const weeklyDownloadCountSchema = z.int().nonnegative();
+const countSchema = z.int().nonnegative();
 
-const weeklyDownloadsSchema = z
+// Shown until the homepage script loads newer stats from the Worker.
+const projectStatsSchema = z
   .object({
-    start: z.iso.date(),
-    end: z.iso.date(),
-    packages: z
+    downloads: z
       .object({
-        "class-variance-authority": weeklyDownloadCountSchema,
-        cva: weeklyDownloadCountSchema,
+        end: z.iso.date(),
+        packages: z
+          .object({
+            "class-variance-authority": countSchema,
+            cva: countSchema,
+          })
+          .strict(),
       })
       .strict(),
+    stars: countSchema,
   })
-  .strict()
-  .superRefine((snapshot, context) => {
-    const day = 86_400_000;
-    if ((Date.parse(snapshot.end) - Date.parse(snapshot.start)) / day !== 6) {
-      context.addIssue({
-        code: "custom",
-        message: "Weekly downloads must cover seven inclusive days.",
-        path: ["end"],
-      });
-    }
-
-    if (
-      !Number.isSafeInteger(
-        snapshot.packages["class-variance-authority"] + snapshot.packages.cva,
-      )
-    ) {
-      context.addIssue({
-        code: "custom",
-        message: "Combined weekly download count must be a safe integer.",
-        path: ["packages"],
-      });
-    }
-  })
-  .transform((snapshot) => {
-    const formatDownloads = (value: number) => ({
-      value,
-      formatted: compactNumber.format(value),
-      formattedLong: compactLongNumber.format(value),
-    });
-
-    return {
-      start: snapshot.start,
-      end: {
-        value: snapshot.end,
-        formatted: utcDate.format(new Date(`${snapshot.end}T00:00:00.000Z`)),
-      },
-      packages: {
-        "class-variance-authority": formatDownloads(
-          snapshot.packages["class-variance-authority"],
-        ),
-        cva: formatDownloads(snapshot.packages.cva),
-      },
-      total: formatDownloads(
-        snapshot.packages["class-variance-authority"] + snapshot.packages.cva,
-      ),
-    };
-  });
+  .strict();
 
 export const collections = {
   docs: defineCollection({
@@ -122,12 +68,9 @@ export const collections = {
     loader: file("./.generated/bundle-sizes.json"),
     schema: bundleSizeSchema,
   }),
-  weeklyDownloads: defineCollection({
-    loader: glob({
-      pattern: "npm-weekly-downloads.json",
-      base: "./src/content",
-    }),
-    schema: weeklyDownloadsSchema,
+  projectStats: defineCollection({
+    loader: glob({ pattern: "project-stats.json", base: "./src/content" }),
+    schema: projectStatsSchema,
   }),
   tutorials: defineCollection({
     loader: glob({ pattern: "**/*.json", base: "./src/content/tutorials" }),

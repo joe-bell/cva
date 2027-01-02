@@ -3,6 +3,7 @@ import { getEntry } from "astro:content";
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
 import type { BundleSizePackage } from "../lib/bundle-size-sources";
+import { REPOSITORY, formatStars } from "../lib/project-stats";
 import WeeklyDownloads from "./weekly-downloads.astro";
 
 export interface Props {
@@ -13,11 +14,48 @@ const { package: packageName } = Astro.props;
 const bundleSize = await getEntry("bundleSizes", packageName);
 if (bundleSize === undefined)
   throw new Error(`Missing ${packageName} bundle size report.`);
+const stats = await getEntry("projectStats", "project-stats");
+if (stats === undefined) throw new Error("Missing project stats snapshot.");
 ---
 
 <CardGrid stagger>
-  <WeeklyDownloads />
+  <WeeklyDownloads downloads={stats.data.downloads} />
   <Card title={bundleSize.data.formattedSize} icon="rocket">
     Minified and compressed with Brotli.
   </Card>
+  <Card
+    title={`<span data-stat="stars">${formatStars(stats.data.stars).stars}</span> GitHub stars`}
+    icon="star"
+  >
+    <a href={`https://github.com/${REPOSITORY}`}>Star cva on GitHub</a>
+  </Card>
 </CardGrid>
+
+<script>
+  import {
+    PROJECT_STATS_PATH,
+    formatDownloads,
+    formatStars,
+    type ProjectStats,
+  } from "../lib/project-stats";
+
+  async function updateStats() {
+    const response = await fetch(PROJECT_STATS_PATH);
+    if (!response.ok) return;
+    const { downloads, stars }: ProjectStats = await response.json();
+    const text = {
+      ...(downloads && formatDownloads(downloads)),
+      ...(stars !== null && formatStars(stars)),
+    };
+    for (const [stat, value] of Object.entries(text)) {
+      for (const element of document.querySelectorAll(
+        `[data-stat="${stat}"]`,
+      )) {
+        element.textContent = value;
+      }
+    }
+  }
+
+  // The page already shows the last known stats, so a failure changes nothing.
+  updateStats().catch(() => {});
+</script>

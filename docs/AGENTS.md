@@ -22,6 +22,8 @@ Keep it current as the [root guide](../AGENTS.md#keeping-this-guide-current-self
 
 - The stable home page publishes JSON-LD (`WebSite`, `SoftwareSourceCode` and the maintainer's `Person`) through [`docs/src/lib/structured-data.ts`](./src/lib/structured-data.ts), so search engines and AI agents can tell what the site is and who maintains it. It reads every name, URL and author from Astro's `site`, Starlight's title and the two package manifests, and links the license to the repository's own `LICENSE` file; change those sources rather than hard-coding values in the graph. Keep the `<` escape, which stops frontmatter text from closing the script element. Images that only decorate a link already named in text, such as the tutorial thumbnails, carry `alt=""`; every other content image needs descriptive alt text.
 
+- `/api/stats` (`docs/src/worker/stats.ts`) rejects any count below half of its value in `docs/src/content/project-stats.json`, so a real drop past that point needs the file updated. Return a fresh response rather than the cached one: the cached `Age` header makes browsers treat the week-old entry as already stale.
+
 - Docs `prebuild` runs [`docs/src/scripts/generate-bundle-sizes.ts`](./src/scripts/generate-bundle-sizes.ts) before `build`. Docs `dev` and `start` call it too. Docs `preview` runs `build`, which runs `prebuild`.
 
 - The generator removes stale `docs/.generated/bundle-sizes.json` and runs each package's Size Limit CLI from that package directory. It validates `class-variance-authority/dist/index.js` and `cva/dist/index.cjs`, then atomically writes both results by package name. Root install/prepare provides `dist`. Run a package or root build after source edits before docs measurement.
