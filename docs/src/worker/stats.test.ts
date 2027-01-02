@@ -20,7 +20,7 @@ const stats = {
 
 function setup({
   npm = () => Response.json(reports),
-  github = () => Response.json({ stargazers_count: 7_000 }),
+  github = () => Response.json({ repo: { stars: 7_000 } }),
 }: { npm?: () => Response; github?: () => Response } = {}) {
   const entries = new Map<string, Response>();
   const cache = {
@@ -66,9 +66,6 @@ describe("projectStatsResponse", () => {
       DOWNLOADS_ENDPOINT,
       STARS_ENDPOINT,
     ]);
-    expect(fetchImpl.mock.calls[1]?.[1].headers).toMatchObject({
-      "User-Agent": "cva.style",
-    });
   });
 
   it("serves the cached stats whatever the query string", async () => {
@@ -126,6 +123,15 @@ describe("projectStatsResponse", () => {
     await expect((await get()).json()).resolves.toEqual({
       ...stats,
       downloads: null,
+    });
+  });
+
+  it("rejects a star response without a repository", async () => {
+    const { get } = setup({ github: () => Response.json({}) });
+
+    await expect((await get()).json()).resolves.toEqual({
+      ...stats,
+      stars: null,
     });
   });
 

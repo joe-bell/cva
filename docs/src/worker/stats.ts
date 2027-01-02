@@ -7,7 +7,10 @@ import {
 
 export const DOWNLOADS_ENDPOINT =
   "https://api.npmjs.org/downloads/point/last-week/class-variance-authority,cva";
-export const STARS_ENDPOINT = `https://api.github.com/repos/${REPOSITORY}`;
+// GitHub's own API rate limits anonymous requests by IP address, and Workers
+// share theirs, so it returned no stars once deployed. UNGH is a public cache
+// of that API: https://github.com/unjs/ungh
+export const STARS_ENDPOINT = `https://ungh.cc/repos/${REPOSITORY}`;
 
 const REQUEST_TIMEOUT_MS = 5_000;
 const DAY = 86_400;
@@ -32,8 +35,7 @@ function plausibleCount(value: unknown, baseline: number) {
 
 async function fetchJson(url: string, fetchImpl: FetchImpl) {
   const response = await fetchImpl(url, {
-    // GitHub rejects requests without a User-Agent.
-    headers: { Accept: "application/json", "User-Agent": "cva.style" },
+    headers: { Accept: "application/json" },
     redirect: "manual",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
@@ -65,10 +67,10 @@ async function fetchDownloads(fetchImpl: FetchImpl): Promise<WeeklyDownloads> {
 }
 
 async function fetchStars(fetchImpl: FetchImpl) {
-  const repository = (await fetchJson(STARS_ENDPOINT, fetchImpl)) as {
-    stargazers_count?: unknown;
+  const { repo } = (await fetchJson(STARS_ENDPOINT, fetchImpl)) as {
+    repo?: { stars?: unknown };
   };
-  return plausibleCount(repository.stargazers_count, snapshot.stars);
+  return plausibleCount(repo?.stars, snapshot.stars);
 }
 
 function settledValue<T>(name: string, result: PromiseSettledResult<T>) {
